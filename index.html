@@ -250,6 +250,7 @@
     <button type="button" role="tab" id="tab-lib" data-panel="lib" aria-controls="lib" aria-selected="true" tabindex="0"><span lang="ko">사내 라이브러리</span><span lang="en">Library</span></button>
     <button type="button" role="tab" id="tab-render" data-panel="render" aria-controls="render" aria-selected="false" tabindex="-1"><span lang="ko">실시간 렌더링</span><span lang="en">Rendering</span></button>
     <button type="button" role="tab" id="tab-llm" data-panel="llm" aria-controls="llm" aria-selected="false" tabindex="-1"><span lang="ko">LLM 제어</span><span lang="en">LLM Control</span></button>
+    <button type="button" role="tab" id="tab-atlas" data-panel="atlas" aria-controls="atlas" aria-selected="false" tabindex="-1"><span lang="ko">Code Atlas</span><span lang="en">Code Atlas</span></button>
     <button type="button" role="tab" id="tab-ops" data-panel="ops" aria-controls="ops" aria-selected="false" tabindex="-1"><span lang="ko">사내 업무 시스템</span><span lang="en">Ops system</span></button>
   </div>
 </header>
@@ -426,6 +427,35 @@
   <h3 lang="en">Numeric calculation as server tools</h3>
   <p lang="ko">모델에게 시각이나 좌표를 직접 쓰게 하면 그럴듯한 숫자를 지어냅니다. 그래서 최근접 시각, 지상국 통과, 식, 궤적 같은 계산을 전부 서버 툴로 뺐습니다. 모델은 무엇을 원하는지만 넘기고, 숫자는 서버가 계산합니다.</p>
   <p lang="en">Let a model write times or coordinates itself and it invents plausible numbers. So closest approach, ground-station passes, eclipses and trajectories all became server tools. The model passes only what it wants; the server computes the numbers.</p>
+</section>
+
+<section class="work" id="atlas" role="tabpanel" aria-labelledby="tab-atlas">
+  <h2 lang="ko">Code Atlas <span class="dim">— 오픈소스 CLI, 기획부터 구현까지 단독 개발</span></h2>
+  <h2 lang="en">Code Atlas <span class="dim">&mdash; open-source CLI, planned and built solo</span></h2>
+
+  <p lang="ko">프론트엔드와 백엔드가 다른 저장소에 있으면, 화면의 요청이 서버 어디에 닿는지 코드만 봐서는 보이지 않습니다. 사람도 거기서 헤매고, AI 에이전트도 같은 곳에서 헤맵니다. 그래서 TypeScript/JavaScript 저장소 여러 개를 파일·함수·호출 관계까지 <strong>하나의 인터랙티브 HTML 지도</strong>로 그리는 CLI를 만들었습니다. <a href="https://github.com/frankzoey-lab/code-atlas">github.com/frankzoey-lab/code-atlas</a></p>
+  <p lang="en">With the frontend and backend in separate repos, the code alone never shows where a screen&rsquo;s request lands on the server. People get lost there, and AI agents get lost in exactly the same place. So I built a CLI that draws several TypeScript/JavaScript repos &mdash; files, functions and call relations &mdash; as <strong>one interactive HTML map</strong>. <a href="https://github.com/frankzoey-lab/code-atlas">github.com/frankzoey-lab/code-atlas</a></p>
+
+  <h3 lang="ko">저장소 경계를 넘는 호출 추적</h3>
+  <h3 lang="en">Tracing calls across repo boundaries</h3>
+  <p lang="ko">ts-morph의 타입 체커로 함수·컴포넌트·클래스와 호출·렌더·임포트 간선을 뽑습니다. 경로 별칭, 배럴 re-export, NestJS DI까지 따라갑니다. 핵심은 그다음입니다. 프론트의 axios·fetch 호출 URL을 템플릿 문자열, 상수, enum, import, getter, axios.create의 baseURL, 삼항의 양쪽까지 정적으로 풀어서 <strong>NestJS 라우트에 직접 매칭</strong>합니다. Socket.io는 emit과 리스너를 짝지었습니다. 어느 쪽에도 닿지 않는 인터페이스는 따로 모아 보여주는데, 죽은 API와 오타 난 이벤트명이 여기서 걸립니다.</p>
+  <p lang="en">The ts-morph type checker extracts functions, components and classes with call, render and import edges, following path aliases, barrel re-exports and NestJS DI. The real work comes next: frontend axios/fetch URLs are resolved statically through template strings, constants, enums, imports, getters, axios.create&rsquo;s baseURL and both branches of a ternary, then <strong>matched straight to NestJS routes</strong>. Socket.io emits are paired with their listeners. Interfaces that match nothing go into their own report &mdash; dead APIs and mistyped event names surface there.</p>
+
+  <h3 lang="ko">포매팅에 흔들리지 않는 중복 탐지</h3>
+  <h3 lang="en">Duplicate detection that ignores formatting</h3>
+  <p lang="ko">함수 본문을 <strong>구조 핑거프린트</strong>로 비교합니다. 지역 변수 이름과 리터럴 값은 지우고, 어떤 함수·프로퍼티·컴포넌트를 쓰는지는 남깁니다. JSX 태그와 props도 같은 방식으로 다뤄서, 이름과 포매팅만 다른 복사-붙여넣기 함수가 저장소를 넘어서도 잡힙니다. 서로 호출하는 순환과 임포트 순환도 찾는데, 타입만 가져오는 임포트는 런타임에 사라지므로 제외했습니다.</p>
+  <p lang="en">Function bodies are compared by <strong>structural fingerprint</strong>: local names and literal values are erased, while the functions, properties and components they use are kept. JSX tags and props get the same treatment, so copy-pasted functions that differ only in naming and formatting are caught, even across repos. It also finds call cycles and import cycles &mdash; imports that bring in only types are excluded, since they disappear at runtime.</p>
+
+  <h3 lang="ko">분석은 로컬, LLM은 opt-in 보조</h3>
+  <h3 lang="en">Analysis stays local; the LLM is an opt-in assist</h3>
+  <p lang="ko">분석은 전부 로컬 정적 분석이고, 코드는 어디에도 업로드되지 않습니다. LLM은 규칙에 걸리지 않은 파일의 분류와 중복 후보 검증에만, 그것도 사용자가 켰을 때만 씁니다. 기본으로 보내는 것도 파일 경로와 심볼 이름뿐이고, 소스 본문은 별도 설정을 켜야만 나갑니다. 남의 코드를 다루는 도구는 <strong>무엇이 밖으로 나가는지가 곧 신뢰</strong>라고 봤습니다.</p>
+  <p lang="en">All analysis is local static analysis; code is never uploaded. An LLM is used only to classify files no rule matched and to verify duplicate candidates &mdash; and only when the user turns it on. Even then the default payload is file paths and symbol names; source bodies leave only behind a separate setting. For a tool that handles other people&rsquo;s code, <strong>what leaves the machine is the trust model</strong>.</p>
+
+  <h3 lang="ko">릴리스 없는 배포와 에이전트 연동</h3>
+  <h3 lang="en">Shipping without releases, and agent integration</h3>
+  <p lang="ko">npm에 올리는 대신 <span class="dim">npx github:frankzoey-lab/code-atlas</span>로 GitHub에서 바로 실행하게 했습니다. 설치 시점에 빌드가 돌아 커밋이 곧 릴리스입니다. Claude Code 플러그인도 함께 만들어서, "이 저장소들 구조 그려줘" 한마디면 스킬이 저장소를 불러오고 문서를 읽어 기능 경계 규칙을 다듬은 뒤 지도를 빌드합니다. init이 만든 규칙 초안에는 <span class="dim">"draft": true</span>를 박아 두고, 다듬기 전에는 빌드를 거부하게 했습니다. 초안을 그대로 믿은 지도는 지도가 없는 것보다 나쁘니까요.</p>
+  <p lang="en">Instead of publishing to npm, it runs straight from GitHub via <span class="dim">npx github:frankzoey-lab/code-atlas</span> &mdash; the build runs at install time, so a commit is a release. It ships with a Claude Code plugin: one request like &ldquo;draw the structure of these repos&rdquo; and the skill imports the repos, reads the docs to refine the feature-boundary rules, and builds the map. Rules drafted by init carry <span class="dim">"draft": true</span>, and the build refuses to run until they are refined &mdash; a map that trusts its own draft is worse than no map.</p>
+  <p class="dim" style="margin-top:22px">TypeScript · ts-morph · Node.js CLI · Vitest · Claude Code Plugin</p>
 </section>
 
 <section class="work" id="ops" role="tabpanel" aria-labelledby="tab-ops">
