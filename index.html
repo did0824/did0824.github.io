@@ -170,6 +170,12 @@
     font-size:15px;font-weight:600;margin:30px 0 6px;
   }
   p{max-width:var(--measure);margin:0 0 15px;}
+  section.work ul{max-width:var(--measure);margin:0 0 15px;padding-left:20px;}
+  section.work li{margin:6px 0;}
+  section.work figure{margin:26px 0;}
+  section.work figure svg{display:block;width:100%;max-width:780px;height:auto;color:var(--ink);}
+  section.work figcaption{font-size:13px;color:var(--ink-soft);margin-top:10px;max-width:var(--measure);line-height:1.6;}
+  .shot{display:block;width:100%;border:1px solid var(--rule);border-radius:3px;}
   .dim{color:var(--ink-soft);}
 
   pre{
@@ -228,7 +234,7 @@
 </style>
 </head>
 <body>
-<script>try{if(localStorage.getItem('lang')==='en'){var r=document.documentElement;r.setAttribute('data-lang','en');r.lang='en';}}catch(e){}</script>
+<script>(function(){var l='ko';try{if(localStorage.getItem('lang')==='en')l='en';}catch(e){}var r=document.documentElement;r.setAttribute('data-lang',l);r.lang=l;})();</script>
 
 <div class="wrap">
 
@@ -250,6 +256,7 @@
     <button type="button" role="tab" id="tab-lib" data-panel="lib" aria-controls="lib" aria-selected="true" tabindex="0"><span lang="ko">사내 라이브러리</span><span lang="en">Library</span></button>
     <button type="button" role="tab" id="tab-render" data-panel="render" aria-controls="render" aria-selected="false" tabindex="-1"><span lang="ko">실시간 렌더링</span><span lang="en">Rendering</span></button>
     <button type="button" role="tab" id="tab-llm" data-panel="llm" aria-controls="llm" aria-selected="false" tabindex="-1"><span lang="ko">LLM 제어</span><span lang="en">LLM Control</span></button>
+    <button type="button" role="tab" id="tab-atlas" data-panel="atlas" aria-controls="atlas" aria-selected="false" tabindex="-1"><span lang="ko">Code Atlas</span><span lang="en">Code Atlas</span></button>
     <button type="button" role="tab" id="tab-ops" data-panel="ops" aria-controls="ops" aria-selected="false" tabindex="-1"><span lang="ko">사내 업무 시스템</span><span lang="en">Ops system</span></button>
   </div>
 </header>
@@ -259,15 +266,19 @@
   <h2 lang="ko">사내 컴포넌트 라이브러리 <span class="dim">— 스페이스맵, 설계와 초기 개발로 틀을 잡은 뒤 팀원과 분담</span></h2>
   <h2 lang="en">Internal component library <span class="dim">&mdash; SpaceMap, designed and built the foundation, then split the work with the team</span></h2>
 
-  <p lang="ko">다섯 개 서비스가 각자 React Three Fiber 기반 위성 시각화 UI를 따로 구현하고 있었습니다. 같은 기능이 서비스마다 다르게 동작했고, 한 곳에서 고친 내용이 다른 곳으로 넘어가지 않았습니다. 버그 하나를 다섯 번 고치는 상황이었습니다.</p>
-  <p lang="en">Five services each had their own React Three Fiber satellite visualization UI. The same feature behaved differently in every one of them, and a fix in one place never reached the others. Every bug had to be fixed five times.</p>
+  <p lang="ko">다섯 개 서비스가 React Three Fiber 기반 위성 시각화 UI를 각자 구현해 버그 하나를 다섯 번 고치던 상황에서, 공통 컴포넌트 라이브러리 <span class="dim">digital-twin-package</span>를 만들어 v9까지 운영 중입니다.</p>
+  <p lang="en">Five services were each maintaining their own React Three Fiber satellite-visualization UI, fixing every bug five times &mdash; so I built the shared component library <span class="dim">digital-twin-package</span>, now at v9.</p>
 
   <h3 lang="ko">인터페이스 범위 설계</h3>
   <h3 lang="en">Interface scope</h3>
-  <p lang="ko">반복되는 시각화 UI를 React 컴포넌트로 묶어 <span class="dim">digital-twin-package</span>로 만들었습니다. 이때 가장 오래 고민한 건 컴포넌트 목록이 아니라 <strong>인터페이스의 폭</strong>이었습니다.</p>
-  <p lang="en">I pulled the recurring visualization UI into React components and shipped it as <span class="dim">digital-twin-package</span>. What took longest to settle was not the list of components but <strong>how wide the interface should be</strong>.</p>
-  <p lang="ko">three.js 인스턴스나 렌더 루프를 밖으로 노출하면 당장은 편합니다. 쓰는 쪽이 뭐든 할 수 있으니까요. 하지만 그 순간 내부 구현이 곧 공개 API가 되어, 안쪽을 고칠 때마다 다섯 개 서비스가 깨집니다. 그래서 <strong>props만으로 제어하는 선언적 인터페이스</strong>로 좁혔습니다. 쓰는 쪽은 3D 렌더링 내부를 몰라도 되고, 저는 안쪽을 자유롭게 바꿀 수 있습니다.</p>
-  <p lang="en">Exposing the three.js instance or the render loop is the easy path &mdash; consumers can then do anything. But at that moment the internals become the public API, and every change inside breaks five services. So I narrowed it to <strong>a declarative interface driven by props alone</strong>. Consumers never need to know the 3D rendering internals, and I stay free to change them.</p>
+  <ul lang="ko">
+    <li>three.js 인스턴스·렌더 루프 비노출, props만으로 제어하는 선언적 인터페이스로 한정</li>
+    <li>내부 구현이 공개 API가 되어 다섯 서비스가 함께 깨지는 것을 차단 — 쓰는 쪽은 3D 내부를 몰라도 되고, 안쪽은 자유롭게 변경 가능</li>
+  </ul>
+  <ul lang="en">
+    <li>No three.js instance or render loop exposed; a declarative, props-only interface</li>
+    <li>Keeps internals out of the public API, where every change would break five services — consumers never see the 3D internals, the inside stays free to change</li>
+  </ul>
 
   <pre lang="ko"><span class="c">// 쓰는 쪽이 보는 전부. 워커도, 렌더 루프도, 버퍼도 보이지 않습니다.</span>
 &lt;<span class="k">Scene</span> dimension="3D" coordinateSystem="ECI"&gt;
@@ -292,8 +303,12 @@
 
   <h3 lang="ko">타입으로 잘못된 조합 차단</h3>
   <h3 lang="en">Type-level guardrails</h3>
-  <p lang="ko">센서의 시야각 컴포넌트가 좋은 예입니다. 원뿔이면 대각 화각 하나를, 사각뿔이면 수평·수직 화각 두 개를 받습니다. 섞어 쓰면 의미가 없는데, 이걸 런타임 경고로 처리하면 쓰는 사람은 화면이 이상해진 뒤에야 알게 됩니다.</p>
-  <p lang="en">The sensor field-of-view component is a good example. A cone takes one diagonal angle; a rectangular pyramid takes a horizontal and a vertical one. Mixing them is meaningless, and if that is only a runtime warning the consumer finds out after the screen already looks wrong.</p>
+  <ul lang="ko">
+    <li>시야각 컴포넌트: 원뿔은 대각 화각 하나(dfov), 사각뿔은 수평·수직 둘(hfov·vfov) — 섞어 쓰면 런타임 경고가 아니라 컴파일 에러</li>
+  </ul>
+  <ul lang="en">
+    <li>Field-of-view component: a cone takes one diagonal angle (dfov), a rectangular pyramid takes two (hfov·vfov) — mixing them is a compile error, not a runtime warning</li>
+  </ul>
   <pre lang="ko"><span class="c">// 둘 중 하나만. 섞으면 타입 에러.</span>
 &lt;<span class="k">Cone</span> dfov={30} /&gt;                <span class="c">// 원뿔</span>
 &lt;<span class="k">Cone</span> hfov={20} vfov={10} /&gt;      <span class="c">// 사각뿔</span>
@@ -302,33 +317,51 @@
 &lt;<span class="k">Cone</span> dfov={30} /&gt;                <span class="c">// cone</span>
 &lt;<span class="k">Cone</span> hfov={20} vfov={10} /&gt;      <span class="c">// rectangular pyramid</span>
 &lt;<span class="k">Cone</span> dfov={30} hfov={20} /&gt;      <span class="c">// ✗ compile error</span></pre>
-  <p lang="ko">각도 단위도 전체 각으로 통일하고 유효 범위 밖은 잘라냅니다. 문서에 &ldquo;주의하세요&rdquo;라고 적는 대신 타입으로 막는 편이 낫습니다. 문서는 안 읽히지만 컴파일러는 항상 돕니다.</p>
-  <p lang="en">Angle units are normalized to full angles and out-of-range values are clamped. Better to block it in the type system than to write &ldquo;be careful&rdquo; in the docs. Docs go unread; the compiler always runs.</p>
+  <ul lang="ko">
+    <li>각도 단위는 전체 각으로 통일, 유효 범위 밖은 클램프 — 문서 대신 타입과 코드로 강제</li>
+  </ul>
+  <ul lang="en">
+    <li>Angle units normalized to full angles, out-of-range values clamped — enforced by types and code, not docs</li>
+  </ul>
 
   <h3 lang="ko">모노레포 미도입 결정</h3>
   <h3 lang="en">No monorepo</h3>
-  <p lang="ko">패키지가 늘어나면 모노레포를 떠올리는 게 자연스럽지만 도입하지 않았습니다. 서비스마다 릴리스 주기가 독립적이었고, 소비하는 쪽 중에는 폐쇄망에 반입되는 제품도 있어 배포 경로 자체가 달랐기 때문입니다. 통합 빌드로 얻는 이점보다는 각자 버전을 고정해둔 채 필요할 때 올릴 수 있는 편이 이 조직에 맞았습니다. 대신 배포는 자동화해서, git 태그를 밀면 GitHub Actions가 번들하고 버전을 붙여 퍼블리시합니다.</p>
-  <p lang="en">A monorepo is the natural thought once packages pile up, but we did not adopt one. Release cycles were independent per service, and some consumers shipped into air-gapped networks, so the delivery paths themselves differed. Pinning a version and bumping it when ready suited this organization better than what a unified build would have bought us. Releases are automated instead: push a git tag and GitHub Actions bundles it, stamps the version and publishes.</p>
+  <ul lang="ko">
+    <li>서비스별 릴리스 주기 독립 + 폐쇄망 반입 제품 존재 → 모노레포 대신 버전 고정, 필요할 때 개별 업그레이드</li>
+    <li>배포 자동화: git 태그 푸시 → GitHub Actions가 번들·버전 스탬프·퍼블리시</li>
+  </ul>
+  <ul lang="en">
+    <li>Independent release cycles per service + consumers shipping into air-gapped networks → pinned versions bumped when ready, instead of a monorepo</li>
+    <li>Automated releases: push a git tag → GitHub Actions bundles, stamps the version, publishes</li>
+  </ul>
 
   <h3 lang="ko">WASM·워커 단일 번들</h3>
   <h3 lang="en">Single-bundle WASM and worker</h3>
-  <p lang="ko">이 패키지는 WASM 커널과 전용 워커를 함께 씁니다. 평범하게 번들하면 쓰는 쪽이 wasm 바이너리와 glue 스크립트를 직접 서빙해야 합니다. 라이브러리 하나 쓰자고 배포 설정을 건드리게 되는 거죠.</p>
-  <p lang="en">This package ships a WASM kernel alongside a dedicated worker. Bundled the ordinary way, consumers would have to serve the wasm binary and glue script themselves &mdash; touching their deployment setup just to use one library.</p>
-  <p lang="ko"><strong>번들러 플러그인을 직접 만들었습니다.</strong> 빌드 시점에 워커 소스와 glue, wasm 바이너리를 하나로 합치고, 워커 생성 호출을 Blob 기반으로 치환합니다.</p>
-  <p lang="en"><strong>So I wrote a bundler plugin.</strong> At build time it merges the worker source, the glue and the wasm binary into one file, and rewrites worker construction to a Blob.</p>
+  <ul lang="ko">
+    <li>WASM 커널과 전용 워커 포함 패키지 — 일반 번들이면 쓰는 쪽이 wasm 바이너리·glue 스크립트를 직접 서빙해야 함</li>
+    <li>번들러 플러그인 직접 제작: 빌드 시 워커 소스·glue·wasm을 한 파일로 병합, 워커 생성 호출을 Blob 기반으로 치환</li>
+  </ul>
+  <ul lang="en">
+    <li>Ships a WASM kernel and a dedicated worker — bundled the ordinary way, consumers would have to serve the wasm binary and glue script themselves</li>
+    <li>Wrote a bundler plugin: merges worker source, glue and wasm into one file at build time, rewrites worker construction to a Blob</li>
+  </ul>
 
   <h3 lang="ko">메이저 버전 관리 (v9)</h3>
   <h3 lang="en">Major version management (v9)</h3>
-  <p lang="ko">지금 v9까지 왔습니다. 소비자가 다섯이면 깨지는 변경을 낼 때 "바뀌었습니다"만으로는 부족합니다. 시야각 볼륨의 거리 기준을 축 방향 높이에서 시선 거리로 바꿨을 때는, 기존 크기를 유지하려면 어떤 값을 넘겨야 하는지 계산식과 함께 공지했습니다.</p>
-  <p lang="en">We are at v9 now. With five consumers, &ldquo;this changed&rdquo; is not enough when you ship a breaking change. When the field-of-view volume switched its distance basis from axial height to slant range, the announcement carried the formula for what value to pass to keep the existing size.</p>
+  <ul lang="ko">
+    <li>깨지는 변경 공지에 마이그레이션 계산식 동봉 — 시야각 볼륨의 거리 기준 변경(축 방향 높이 → 시선 거리) 때 기존 크기 유지 값 안내</li>
+  </ul>
+  <ul lang="en">
+    <li>Breaking-change announcements carry the migration formula — when the field-of-view distance basis moved from axial height to slant range, the notice included the value to pass to keep the existing size</li>
+  </ul>
 </section>
 
 <section class="work" id="render" role="tabpanel" aria-labelledby="tab-render">
   <h2 lang="ko">실시간 렌더링 재설계 <span class="dim">— 스페이스맵, 설계와 초기 개발로 틀을 잡은 뒤 팀원과 분담</span></h2>
   <h2 lang="en">Real-time rendering redesign <span class="dim">&mdash; SpaceMap, designed and built the foundation, then split the work with the team</span></h2>
 
-  <p lang="ko">위성 궤도 전파(SGP4)를 메인 스레드에서 돌리고 있었습니다. 객체가 늘자 프레임이 끊기기 시작했고, 조금 더 올리면 화면 조작 자체가 먹지 않았습니다. 계산과 렌더링과 사용자 입력이 한 줄에 서 있었으니까요.</p>
-  <p lang="en">Satellite orbit propagation (SGP4) was running on the main thread. As the object count grew the frame rate began to stutter, and a little higher the camera stopped responding at all &mdash; computation, rendering and user input were all standing in one line.</p>
+  <p lang="ko">위성 궤도 전파(SGP4)가 메인 스레드에서 돌아, 객체가 늘면 프레임이 끊기고 화면 조작이 먹지 않던 렌더링을 재설계했습니다.</p>
+  <p lang="en">Satellite orbit propagation (SGP4) ran on the main thread; as objects grew the frame rate stuttered and the camera stopped responding. This work redesigned that rendering path.</p>
 
 <div class="instrument">
   <canvas id="scene"></canvas>
@@ -359,96 +392,302 @@
 
   <h3 lang="ko">성능 계측 오버레이</h3>
   <h3 lang="en">Performance overlay</h3>
-  <p lang="ko">어디가 느린지는 짐작으로 알 수 없어서 성능 측정 오버레이를 먼저 만들었습니다. 프레임 시간과 구간별 비용을 화면에 띄워두고 보는 도구인데, 위에 있는 데모의 숫자판이 그때 만든 것과 성격이 같습니다. 이후 결정은 전부 이 숫자를 보고 내렸습니다.</p>
-  <p lang="en">There was no guessing where the time went, so a performance overlay came first. It keeps frame time and per-stage cost on screen; the readout in the demo above is the same kind of tool. Every decision after that came from those numbers.</p>
+  <ul lang="ko">
+    <li>프레임 시간·구간별 비용을 화면에 띄우는 계측 오버레이부터 제작 (위 데모의 숫자판과 같은 성격) — 이후 결정은 전부 측정값 기준</li>
+  </ul>
+  <ul lang="en">
+    <li>Built a measurement overlay first — frame time and per-stage cost on screen (same kind of tool as the readout in the demo above); every decision after that came from those numbers</li>
+  </ul>
 
   <h3 lang="ko">워커 이관과 주기 분리</h3>
   <h3 lang="en">Worker offloading and cadence split</h3>
-  <p lang="ko">SGP4 커널만 네이티브 라이브러리를 WebAssembly로 컴파일해 여러 Web Worker에 나눠 넣었습니다. 워커도 역할을 나눴습니다. 본체 전파를 분담하는 워커들과 별개로, 궤도선 샘플링만 맡는 워커를 따로 뒀습니다. 궤도선 계산이 길어져도 본체 갱신이 막히지 않게요. 여기서 한 걸음 더 갔습니다. 워커가 좌표만 돌려주면 메인 스레드가 다시 행렬을 만들어야 하니, <strong>4×4 변환행렬까지 워커에서 만들어 SharedArrayBuffer에 직접 씁니다.</strong> 메인 스레드는 복사 없이 읽기만 합니다.</p>
-  <p lang="en">Only the SGP4 kernel was compiled from the native library to WebAssembly and split across several Web Workers. The workers were split by role as well: apart from those sharing body propagation, one worker handles orbit-line sampling and nothing else, so a long orbit-line pass never blocks body updates. Then one step further. If a worker returns only coordinates the main thread has to rebuild the matrices, so <strong>the workers build the 4&times;4 transforms too and write them straight into a SharedArrayBuffer.</strong> The main thread only reads, with no copy.</p>
-  <p lang="ko">그다음은 주기 분리였습니다. 궤도를 초당 60번 다시 계산할 이유는 없으니, 워커 틱 사이를 케플러 전개로 보간해 <strong>계산 주기와 렌더 주기를 떼어놨습니다.</strong> 계산을 덜 해도 화면은 부드럽습니다.</p>
-  <p lang="en">Next came decoupling the cadence. There is no reason to recompute an orbit sixty times a second, so Kepler propagation interpolates between worker ticks and <strong>the compute rate is separated from the render rate.</strong> Less computation, and the screen still moves smoothly.</p>
-  <p lang="ko">보간을 얼마나 멀리까지 허용할지는 오차를 계산해서 정했습니다. 100초 앞은 약 1미터, 300초 앞은 약 4km, 600초 앞은 80km까지 벌어집니다. 그래서 300초를 상한으로 잡았습니다. 상한을 넘을 때 보간을 0으로 되돌리면 점이 궤도를 따라 뒤로 튀는 게 한 프레임 보여서, 값을 고정하는 쪽을 택했습니다. <strong>눈에 보이는 것과 수치상 정확한 것이 다를 때가 있습니다.</strong></p>
-  <p lang="en">How far to let the interpolation run came out of an error budget. A hundred seconds ahead drifts about a meter, three hundred about 4 km, six hundred as much as 80 km. So 300 seconds became the ceiling. Snapping the interpolation back to zero past that ceiling showed a one-frame jump backwards along the orbit, so I chose to hold the value instead. <strong>What looks right and what is numerically right are not always the same thing.</strong></p>
+  <ul lang="ko">
+    <li>SGP4 커널을 WebAssembly로 컴파일해 여러 Web Worker에 분산, 궤도선 샘플링은 전용 워커로 분리 — 긴 궤도선 계산이 본체 갱신을 막지 않음</li>
+    <li>워커가 4×4 변환행렬까지 만들어 SharedArrayBuffer에 직접 기록 — 메인 스레드는 복사 없이 읽기만</li>
+    <li>계산 주기와 렌더 주기 분리 — 워커 틱 사이를 케플러 전개로 보간</li>
+    <li>보간 상한 300초, 오차 계산으로 결정(100초 ≈ 1m, 300초 ≈ 4km, 600초 ≈ 80km) — 상한에서 0으로 되돌리면 한 프레임 역행이 보여 값 고정 선택</li>
+  </ul>
+  <ul lang="en">
+    <li>SGP4 kernel compiled to WebAssembly and split across Web Workers; orbit-line sampling isolated in its own worker so a long pass never blocks body updates</li>
+    <li>Workers build the 4&times;4 transforms and write them straight into a SharedArrayBuffer — the main thread only reads, no copy</li>
+    <li>Compute rate decoupled from render rate — Kepler propagation interpolates between worker ticks</li>
+    <li>Interpolation ceiling of 300 s set by error budget (100 s ≈ 1 m, 300 s ≈ 4 km, 600 s ≈ 80 km) — snapping back to zero showed a one-frame jump, so the value is held instead</li>
+  </ul>
+  <figure>
+    <svg viewBox="0 0 780 270" role="img" aria-label="Workers write transforms into a SharedArrayBuffer; the main thread reads without copying">
+      <defs><marker id="arrEn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+      <g font-family="'IBM Plex Mono',monospace" font-size="12" fill="currentColor" text-anchor="middle">
+        <text x="125" y="26">Web Workers</text>
+        <rect x="20" y="36" width="210" height="190" rx="6" fill="none" stroke="currentColor" stroke-opacity=".35"/>
+        <rect x="52" y="64" width="170" height="36" rx="3" fill="none" stroke="currentColor" stroke-opacity=".35"/>
+        <rect x="46" y="58" width="170" height="36" rx="3" fill="none" stroke="currentColor" stroke-opacity=".6"/>
+        <rect x="40" y="52" width="170" height="36" rx="3" fill="var(--paper)" stroke="currentColor"/>
+        <text x="125" y="74">SGP4 WASM ×N</text>
+        <rect x="40" y="150" width="170" height="36" rx="3" fill="none" stroke="currentColor"/>
+        <text x="125" y="172" font-size="11">orbit-line worker</text>
+        <text x="125" y="250" fill-opacity=".65">compute · every few s</text>
+        <rect x="330" y="64" width="140" height="130" rx="4" fill="none" stroke="#1B4FA8" stroke-width="1.5"/>
+        <text x="400" y="122" font-size="11">SharedArrayBuffer</text>
+        <text x="400" y="144" fill="#1B4FA8">4×4 transforms</text>
+        <text x="650" y="26">Main thread</text>
+        <rect x="540" y="36" width="220" height="190" rx="6" fill="none" stroke="currentColor" stroke-opacity=".35"/>
+        <rect x="560" y="52" width="180" height="36" rx="3" fill="none" stroke="currentColor"/>
+        <text x="650" y="74" font-size="11">Kepler interpolation</text>
+        <rect x="560" y="150" width="180" height="36" rx="3" fill="none" stroke="currentColor"/>
+        <text x="650" y="172" font-size="11">InstancedMesh render</text>
+        <text x="650" y="250" fill-opacity=".65">render · 60fps</text>
+        <g stroke="currentColor" fill="none">
+          <line x1="210" y1="70" x2="328" y2="70" marker-end="url(#arrEn)"/>
+          <line x1="210" y1="168" x2="328" y2="168" marker-end="url(#arrEn)"/>
+          <line x1="470" y1="70" x2="558" y2="70" marker-end="url(#arrEn)"/>
+          <line x1="650" y1="88" x2="650" y2="148" marker-end="url(#arrEn)"/>
+        </g>
+        <text x="270" y="60" font-size="11" fill-opacity=".75">writes matrices</text>
+        <text x="270" y="158" font-size="11" fill-opacity=".75">writes samples</text>
+        <text x="514" y="60" font-size="11" fill-opacity=".75">read, no copy</text>
+        <text x="658" y="122" font-size="11" fill-opacity=".75" text-anchor="start">every frame</text>
+      </g>
+    </svg>
+    <figcaption><span lang="ko">워커가 변환행렬까지 만들어 SharedArrayBuffer에 쓰고, 메인 스레드는 복사 없이 읽어 보간과 렌더만 합니다. 계산 주기와 렌더 주기가 분리됩니다.</span><span lang="en">Workers build the transforms and write them into a SharedArrayBuffer; the main thread reads without copying and only interpolates and renders. Compute and render run on separate cadences.</span></figcaption>
+  </figure>
+
   <h3 lang="ko">네이티브 라이브러리 메모리 결함 우회</h3>
   <h3 lang="en">Native library memory bug workaround</h3>
-  <p lang="ko">번들된 네이티브 라이브러리에는 등록한 위성을 제거하는 함수가 있습니다. 그런데 이 함수가 내부 배열을 재정렬하면서 아직 살아 있는 다른 핸들을 무효화합니다. 이후 초기화 루틴이 그 핸들을 역참조하다 메모리 접근 오류로 죽습니다. 3만 기 이상을 고속 재생할 때 재현됐습니다.</p>
-  <p lang="en">The bundled native library has a function for removing a registered satellite. It reorders an internal array as it goes, invalidating other handles that are still live. A later initialization routine dereferences one of them and dies on a memory access fault. It reproduced while scrubbing at speed through 30,000 objects and up.</p>
-  <p lang="ko">핸들이 계속 쌓이는 이유가 있었습니다. 같은 TLE는 같은 핸들을 재사용하도록 캐시해두는데, 고속 재생 중에는 TLE의 기준 시각이 바뀌면서 위성 하나가 수백 개의 핸들을 만들어냅니다.</p>
-  <p lang="en">There was a reason the handles kept piling up. Identical TLEs are cached so they reuse one handle, but during fast playback the TLE epoch shifts, so a single satellite produces hundreds of them.</p>
-  <p lang="ko">라이브러리를 고칠 수는 없었습니다. 그래서 제거 함수를 아예 호출하지 않기로 하고, 대신 <strong>워커 자체를 교체해 메모리를 회수했습니다.</strong> 캐시가 한계를 넘으면 워커가 신호를 보내고, 메인 스레드가 그 워커만 종료한 뒤 새로 띄워 담당 구간을 다시 등록합니다. 워커를 끝내면 그 안의 WASM 인스턴스가 통째로 사라지므로, 개별 해제 없이도 메모리가 돌아옵니다. 교체하는 동안에는 그 워커에 작업을 보내지 않습니다. 종료된 워커는 완료 신호를 올릴 수 없어서, 그대로 두면 나머지 워커가 영원히 기다리게 됩니다.</p>
-  <p lang="en">I could not fix the library. So I stopped calling the removal function at all and <strong>reclaimed the memory by replacing the worker itself.</strong> When a cache crosses its limit the worker signals, the main thread terminates that one worker, starts a fresh one and re-registers its slice. Ending a worker takes the whole WASM instance with it, so the memory comes back without freeing anything individually. No work is dispatched to that worker while it is being replaced: a terminated worker can never report completion, and left in the rotation it would make the others wait forever.</p>
+  <ul lang="ko">
+    <li>위성 제거 함수가 내부 배열을 재정렬하며 살아 있는 핸들을 무효화 → 이후 초기화 루틴이 역참조하다 메모리 접근 오류 — 3만 기 이상 고속 재생 시 재현</li>
+    <li>원인: 고속 재생 중 TLE 기준 시각이 바뀌어 위성 하나가 핸들 수백 개 생성 — 동일 TLE 캐시로도 못 막음</li>
+    <li>라이브러리 수정 불가 → 제거 함수 호출 중단, 워커 교체로 메모리 회수 — 캐시 한계 초과 시 해당 워커만 종료 후 재기동, 담당 구간 재등록 (워커 종료 = WASM 인스턴스 통째 해제)</li>
+    <li>교체 중인 워커에는 작업 미배정 — 종료된 워커는 완료 신호를 못 올려, 두면 나머지 워커가 영원히 대기</li>
+  </ul>
+  <ul lang="en">
+    <li>The satellite-removal function reorders an internal array and invalidates live handles → a later init routine dereferences one and dies on a memory fault — reproduced scrubbing at speed through 30,000+ objects</li>
+    <li>Cause: during fast playback the TLE epoch shifts, so one satellite produces hundreds of handles — the identical-TLE cache cannot stop it</li>
+    <li>Library unfixable → stopped calling the removal function; memory reclaimed by replacing the worker — past a cache limit, that worker alone is terminated and restarted, its slice re-registered (ending a worker frees the whole WASM instance)</li>
+    <li>No work dispatched to a worker being replaced — a terminated worker never reports completion, and left in rotation it would make the others wait forever</li>
+  </ul>
 
-  <p lang="ko">나머지는 세부 작업이었습니다. InstancedMesh로 드로우콜을 줄이고, 라벨 갱신은 30Hz에서 15Hz로 내렸습니다. 라벨 겹침 판정이 매 프레임 레이아웃을 건드리고 있어서 공유 rAF와 DOM diff 캐시, 공간 해시로 다시 짰습니다. 버퍼 인덱스 할당자를 따로 두고, 저사양 GPU에서는 품질을 자동으로 낮춥니다.</p>
-  <p lang="en">The rest was detail work. InstancedMesh cut draw calls, and label refresh dropped from 30Hz to 15Hz. Label overlap testing was touching layout every frame, so it was rewritten around a shared rAF, a DOM diff cache and a spatial hash. A separate buffer index allocator went in, and quality steps down automatically on low-end GPUs.</p>
-  <p lang="ko">CPU 사용량이 약 20% 줄었습니다. 더 중요한 건 객체가 늘어도 조작이 막히지 않게 된 것이었습니다.</p>
-  <p lang="en">CPU usage dropped by about 20%. What mattered more was that interaction stopped locking up as the object count grew.</p>
+  <h3 lang="ko">세부 최적화</h3>
+  <h3 lang="en">Detail work</h3>
+  <ul lang="ko">
+    <li>InstancedMesh로 드로우콜 축소, 라벨 갱신 30Hz → 15Hz</li>
+    <li>매 프레임 레이아웃을 건드리던 라벨 겹침 판정을 공유 rAF·DOM diff 캐시·공간 해시로 재작성</li>
+    <li>버퍼 인덱스 할당자 분리, 저사양 GPU에서 품질 자동 하향</li>
+    <li>CPU 사용량 약 20% 감소 — 객체가 늘어도 조작 비차단</li>
+  </ul>
+  <ul lang="en">
+    <li>InstancedMesh cut draw calls; label refresh dropped from 30Hz to 15Hz</li>
+    <li>Label overlap testing, which touched layout every frame, rewritten around a shared rAF, a DOM diff cache and a spatial hash</li>
+    <li>Separate buffer index allocator; quality steps down automatically on low-end GPUs</li>
+    <li>CPU usage down ~20% — interaction no longer locks up as objects grow</li>
+  </ul>
 </section>
 
 <section class="work" id="llm" role="tabpanel" aria-labelledby="tab-llm">
   <h2 lang="ko">LLM 기반 플랫폼 제어 <span class="dim">— 스페이스맵, 2026.10 출시. 기획·설계와 핵심 모듈 개발, 구현은 팀원 4명과 분담</span></h2>
   <h2 lang="en">LLM-driven platform control <span class="dim">&mdash; SpaceMap, shipped Oct 2026. Planned and designed it and built the core modules; implementation shared with four teammates</span></h2>
 
-  <p lang="ko">궤도역학은 어렵습니다. 제품에 기능은 다 있는데, 사용자가 메뉴에서 그걸 찾지 못했습니다. UI를 더 잘 정리하는 방법도 있었지만, 도메인 자체의 난이도는 정리로 해결되지 않습니다. 그래서 자연어로 플랫폼을 조작하는 층을 설계했습니다. 수십 단계를 거쳐야 하던 3D 콘텐츠 제작을, 이제는 "근접 접근 장면 만들어줘" 같은 말 한마디로 만들고 고칠 수 있습니다.</p>
-  <p lang="en">Orbital mechanics is hard. The product had every feature, and users still could not find them in the menus. Reorganizing the UI was one option, but tidying does not reduce the difficulty of the domain itself. So I designed a layer that drives the platform in natural language. Building a 3D scene used to take dozens of steps; now a single request such as &ldquo;make a close-approach scene&rdquo; creates or edits it.</p>
+  <p lang="ko">기능은 다 있는데 사용자가 메뉴에서 찾지 못하는 문제를, 자연어로 플랫폼을 조작하는 층으로 풀었습니다. 수십 단계를 거치던 3D 콘텐츠 제작이 "근접 접근 장면 만들어줘" 한 문장으로 끝납니다.</p>
+  <p lang="en">The product had every feature, and users still could not find them in the menus &mdash; solved with a layer that drives the platform in natural language. Building a 3D scene used to take dozens of steps; now one request like &ldquo;make a close-approach scene&rdquo; does it.</p>
 
   <h3 lang="ko">서버·클라이언트 툴 노출 방식 분리</h3>
   <h3 lang="en">Split tool exposure: server and client</h3>
-  <p lang="ko">백엔드는 기존 API를 <strong>자동으로 툴로 노출</strong>합니다. 이미 스키마라는 계약이 있으니 툴 정의를 따로 관리할 이유가 없고, API가 늘어도 손댈 곳이 생기지 않습니다. 툴 스키마는 OpenAPI 스펙(DTO 선언)에서 그대로 뽑고, 툴 실행도 일반 HTTP 요청과 같은 가드와 검증을 거칩니다.</p>
-  <p lang="en">The backend <strong>exposes its existing APIs as tools automatically</strong>. The schema is already a contract, so there is no reason to maintain tool definitions separately, and new APIs add nothing to touch. Tool schemas come straight from the OpenAPI spec (the DTO declarations), and tool calls pass through the same guards and validation as ordinary HTTP requests.</p>
-  <p lang="ko">프론트엔드는 그렇게 할 수 없었습니다. 클라이언트 상태에는 계약이 없습니다. three.js 씬이나 필터 상태를 그대로 열면 내부 구현이 다시 외부 인터페이스가 되고, 리팩터링할 때마다 깨집니다. 그래서 <strong>LLM이 호출할 규약을 프론트엔드에 미리 정의했습니다.</strong> 조회만이 아니라 화면 상태 변경까지 이 규약을 거칩니다. LLM은 상태를 직접 만지지 않고, 정해진 전이만 호출합니다.</p>
-  <p lang="en">The frontend could not work that way. Client state has no contract. Opening up the three.js scene or the filter state would turn internals into an external interface again, breaking on every refactor. So I <strong>defined the protocol the LLM is allowed to call, up front, in the frontend.</strong> Not just reads &mdash; screen state changes go through it too. The LLM never touches state directly; it calls defined transitions.</p>
+  <ul lang="ko">
+    <li>백엔드: 기존 API를 OpenAPI 스펙(DTO 선언)에서 자동으로 툴로 노출 — 툴 정의 별도 관리 불필요, 일반 HTTP 요청과 같은 가드·검증 통과</li>
+    <li>프론트엔드: 클라이언트 상태에는 계약이 없어 자동 노출 불가 → LLM이 호출할 규약을 미리 정의, 조회와 화면 상태 변경 모두 규약 경유</li>
+    <li>LLM은 상태를 직접 만지지 않고 정해진 전이만 호출</li>
+  </ul>
+  <ul lang="en">
+    <li>Backend: existing APIs exposed as tools automatically from the OpenAPI spec (DTO declarations) — no separate tool definitions, same guards and validation as ordinary HTTP</li>
+    <li>Frontend: client state has no contract to generate from → the protocol the LLM may call is defined up front; reads and screen-state changes both go through it</li>
+    <li>The LLM never touches state directly — it calls defined transitions only</li>
+  </ul>
+
+  <figure>
+    <svg viewBox="0 0 780 320" role="img" aria-label="The LLM calls only defined frontend transitions and auto-exposed backend tools">
+      <defs><marker id="arrLEn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+      <g font-family="'IBM Plex Mono',monospace" font-size="12" fill="currentColor" text-anchor="middle">
+        <text x="135" y="26">Frontend</text>
+        <rect x="20" y="36" width="230" height="240" rx="6" fill="none" stroke="currentColor" stroke-opacity=".35"/>
+        <rect x="40" y="96" width="190" height="40" rx="3" fill="var(--paper)" stroke="currentColor"/>
+        <text x="135" y="120" font-size="11">defined transitions</text>
+        <rect x="40" y="206" width="190" height="40" rx="3" fill="none" stroke="currentColor"/>
+        <text x="135" y="230" font-size="11">state · three.js scene</text>
+        <rect x="330" y="94" width="120" height="44" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <text x="390" y="121">LLM</text>
+        <text x="645" y="26">Backend</text>
+        <rect x="530" y="36" width="230" height="240" rx="6" fill="none" stroke="currentColor" stroke-opacity=".35"/>
+        <rect x="550" y="96" width="190" height="40" rx="3" fill="var(--paper)" stroke="currentColor"/>
+        <text x="645" y="120">existing API</text>
+        <rect x="550" y="206" width="190" height="40" rx="3" fill="none" stroke="currentColor" stroke-dasharray="4 3"/>
+        <text x="645" y="230" font-size="11">OpenAPI spec (DTO)</text>
+        <g stroke="currentColor" fill="none">
+          <line x1="330" y1="116" x2="232" y2="116" marker-end="url(#arrLEn)"/>
+          <line x1="450" y1="116" x2="548" y2="116" marker-end="url(#arrLEn)"/>
+          <line x1="135" y1="136" x2="135" y2="204" marker-end="url(#arrLEn)"/>
+          <line x1="645" y1="206" x2="645" y2="138" marker-end="url(#arrLEn)" stroke-dasharray="4 3"/>
+        </g>
+        <text x="281" y="106" font-size="11" fill-opacity=".75">calls transitions</text>
+        <text x="499" y="106" font-size="11" fill-opacity=".75">tool calls</text>
+        <text x="499" y="136" font-size="11" fill-opacity=".75">(guards)</text>
+        <text x="143" y="174" font-size="11" fill-opacity=".75" text-anchor="start">single update path</text>
+        <text x="653" y="174" font-size="11" fill-opacity=".75" text-anchor="start">tools auto-exposed</text>
+        <g stroke="#A6462B" fill="none">
+          <line x1="378" y1="138" x2="242" y2="222" stroke-dasharray="4 3"/>
+          <line x1="304" y1="177" x2="316" y2="189" stroke-width="2"/>
+          <line x1="316" y1="177" x2="304" y2="189" stroke-width="2"/>
+        </g>
+        <text x="338" y="208" font-size="11" fill="#A6462B">no direct access</text>
+      </g>
+    </svg>
+    <figcaption><span lang="ko">LLM은 어느 쪽에서도 내부를 직접 만지지 않습니다. 프론트엔드는 미리 정의한 전이 규약, 백엔드는 OpenAPI 스펙에서 자동 노출된 툴만 호출합니다.</span><span lang="en">The LLM never touches internals on either side: it calls predefined transitions on the frontend and tools auto-exposed from the OpenAPI spec on the backend.</span></figcaption>
+  </figure>
 
   <h3 lang="ko">데이터·렌더링 경로 통합</h3>
   <h3 lang="en">Unified data and render path</h3>
-  <p lang="ko">여기서 예상하지 못한 일이 생겼습니다. 규약이 성립하려면 상태가 바뀔 때 데이터와 화면이 <strong>같은 경로로</strong> 따라온다는 보장이 있어야 합니다. 그런데 화면마다 데이터를 가져오는 방식과 그리는 방식이 제각각이었습니다. 그 상태로는 규약을 정의할 수가 없었습니다.</p>
-  <p lang="en">Something unexpected came up here. For the protocol to hold, data and screen have to follow <strong>the same path</strong> whenever state changes. But every screen fetched and drew its data its own way. There was no defining a protocol on top of that.</p>
-  <p lang="ko">그래서 데이터 파이프라인과 렌더링 경로를 하나로 통합했습니다. AI 기능을 붙이려던 일이 프론트엔드 구조를 정리하는 일이 된 셈입니다.</p>
-  <p lang="en">So the data pipeline and the rendering path were unified. What began as attaching an AI feature turned into straightening out the structure of the frontend.</p>
-  <p lang="ko">결과적으로 툴 표면이 둘로 갈렸습니다. 양쪽의 변경 비용과 안전성 요구가 다르기 때문입니다. 컴포넌트의 props를 좁힐 때와 같은 판단이었습니다. 안쪽을 감추고 경계만 연다는 것.</p>
-  <p lang="en">The tool surface ended up split in two, because the two sides differ in cost of change and in what they need to keep safe. It was the same judgment as narrowing a component&rsquo;s props. Hide the inside, open only the boundary.</p>
+  <ul lang="ko">
+    <li>규약의 전제: 상태가 바뀌면 데이터와 화면이 같은 경로로 갱신 — 화면마다 제각각이던 데이터 파이프라인·렌더링 경로를 통합</li>
+    <li>AI 기능을 붙이려던 일이 프론트엔드 구조 정리로 확장</li>
+    <li>툴 표면은 서버·클라이언트 둘로 분리 — 변경 비용과 안전성 요구가 서로 다름</li>
+  </ul>
+  <ul lang="en">
+    <li>Precondition for the protocol: data and screen follow the same path on every state change — unified the per-screen data pipelines and render paths</li>
+    <li>What began as attaching an AI feature grew into straightening out the frontend structure</li>
+    <li>Tool surface split in two, server and client — the sides differ in cost of change and safety requirements</li>
+  </ul>
 
   <h3 lang="ko">서버 무상태 설계와 1회 되돌리기</h3>
   <h3 lang="en">Stateless server and one-step undo</h3>
-  <p lang="ko">서버는 상태를 들고 있지 않습니다. 클라이언트가 매 요청마다 편집 중인 내용 전체를 보내고, 서버는 한 턴 동안만 고쳐서 돌려줍니다. 동시 편집이나 세션 동기화 문제가 처음부터 생기지 않습니다.</p>
-  <p lang="en">The server holds no state. The client sends the whole document being edited with every request, and the server edits it for one turn and hands it back. Concurrent edits and session sync problems never arise.</p>
-  <p lang="ko">처음에는 변경 목록과 확인 카드, 충돌 검사를 두었습니다. 그런데 같은 검증 코드가 양쪽에 쌓였고, 사용자는 결국 결과 화면을 보고 판단했습니다. 그래서 <strong>전체를 덮어쓰고 직전 응답만 되돌릴 수 있게</strong> 단순화했습니다. 대신 바뀌지 않은 객체는 참조를 유지해 3D 화면이 다시 계산되지 않게 했습니다.</p>
-  <p lang="en">At first there were change lists, confirmation cards and conflict checks. But the same validation piled up on both sides, and users judged by the result on screen anyway. So it was simplified to <strong>overwrite the whole document and allow undoing the last response</strong>. Unchanged objects keep their references, so the 3D scene does not recompute.</p>
+  <ul lang="ko">
+    <li>서버 무상태 — 클라이언트가 매 요청 편집 문서 전체를 전송, 서버는 한 턴 수정 후 반환 → 동시 편집·세션 동기화 문제 원천 차단</li>
+    <li>변경 목록·확인 카드·충돌 검사 제거 → 전체 덮어쓰기 + 직전 응답 1회 되돌리기로 단순화 (같은 검증 코드가 양쪽에 중복되고, 사용자는 결과 화면으로 판단)</li>
+    <li>바뀌지 않은 객체는 참조 유지 — 3D 화면 재계산 방지</li>
+  </ul>
+  <ul lang="en">
+    <li>Stateless server — the client sends the whole document each request, the server edits for one turn and returns it → no concurrent-edit or session-sync problems</li>
+    <li>Dropped change lists, confirmation cards and conflict checks → simplified to full overwrite + one-step undo (validation was duplicating on both sides; users judged by the screen anyway)</li>
+    <li>Unchanged objects keep their references — the 3D scene does not recompute</li>
+  </ul>
 
   <h3 lang="ko">묶음 툴과 처리 결과 회신</h3>
   <h3 lang="en">Batched tool and result feedback</h3>
-  <p lang="ko">편집 동작 33종을 툴 하나로 묶어, 한 턴의 편집을 순서대로 적용합니다. 모델이 서버를 오가는 횟수가 줄고, 결과를 적용·부분적용·무시로 나눠 돌려주니 실패한 동작만 다시 보내면 됩니다.</p>
-  <p lang="en">Thirty-three edit operations are bundled into one tool and a turn&rsquo;s edits are applied in order. The model makes fewer round trips, and because results come back as applied, partial or skipped, only the failed operations need to be resent.</p>
-  <p lang="ko">화면이 응답을 반영하지 못한 경우도 알려줍니다. 거절, 일부 반영, 되돌리기, 사용자 취소를 다음 요청에 실어 보내서, <strong>모델이 이미 처리했다고 착각하지 않게</strong> 했습니다.</p>
-  <p lang="en">It also reports when the screen could not apply a response. Rejections, partial applies, undos and user cancels ride along with the next request, so <strong>the model never assumes it already did the job</strong>.</p>
+  <ul lang="ko">
+    <li>편집 동작 33종을 툴 하나로 묶어 순서대로 적용 — 모델-서버 왕복 감소</li>
+    <li>결과를 적용·부분적용·무시로 회신 — 실패한 동작만 재전송</li>
+    <li>거절·일부 반영·되돌리기·사용자 취소를 다음 요청에 동봉 — 모델이 처리 완료로 착각하지 않게</li>
+  </ul>
+  <ul lang="en">
+    <li>Thirty-three edit operations bundled into one tool, applied in order — fewer model&ndash;server round trips</li>
+    <li>Results returned as applied / partial / skipped — only failed operations are resent</li>
+    <li>Rejections, partial applies, undos and user cancels ride along with the next request — the model never assumes it already did the job</li>
+  </ul>
 
   <h3 lang="ko">수치 계산의 서버 툴 분리</h3>
   <h3 lang="en">Numeric calculation as server tools</h3>
-  <p lang="ko">모델에게 시각이나 좌표를 직접 쓰게 하면 그럴듯한 숫자를 지어냅니다. 그래서 최근접 시각, 지상국 통과, 식, 궤적 같은 계산을 전부 서버 툴로 뺐습니다. 모델은 무엇을 원하는지만 넘기고, 숫자는 서버가 계산합니다.</p>
-  <p lang="en">Let a model write times or coordinates itself and it invents plausible numbers. So closest approach, ground-station passes, eclipses and trajectories all became server tools. The model passes only what it wants; the server computes the numbers.</p>
+  <ul lang="ko">
+    <li>최근접 시각·지상국 통과·식·궤적 계산을 전부 서버 툴로 분리 — 모델이 그럴듯한 숫자를 지어내는 문제 차단, 모델은 의도만 넘기고 숫자는 서버가 계산</li>
+  </ul>
+  <ul lang="en">
+    <li>Closest approach, ground-station passes, eclipses and trajectories all moved into server tools — stops the model inventing plausible numbers; it passes intent, the server computes</li>
+  </ul>
+</section>
+
+<section class="work" id="atlas" role="tabpanel" aria-labelledby="tab-atlas">
+  <h2 lang="ko">Code Atlas <span class="dim">— 개인 오픈소스 프로젝트</span></h2>
+  <h2 lang="en">Code Atlas <span class="dim">&mdash; personal open-source project</span></h2>
+
+  <p lang="ko">AI와 개발하면 생기는 코드를 전부 읽기 어려워, 코드 대신 구조를 보고 확인하려고 만든 도구입니다. TypeScript/JavaScript 저장소 여러 개를 파일·함수·호출 관계까지 인터랙티브 HTML 지도 하나로 그리는 CLI입니다. <a href="https://github.com/frankzoey-lab/code-atlas">github.com/frankzoey-lab/code-atlas</a></p>
+  <p lang="en">Built because code written with AI piles up faster than it can all be read &mdash; a way to check the structure instead. A CLI that draws several TypeScript/JavaScript repos, down to files, functions and call relations, as one interactive HTML map. <a href="https://github.com/frankzoey-lab/code-atlas">github.com/frankzoey-lab/code-atlas</a></p>
+
+  <figure>
+    <img class="shot" src="assets/code-atlas-fullmap.png" width="1600" height="1000" loading="lazy" alt="Code Atlas full map view: feature-colored file nodes and call edges of the code-atlas repo">
+    <figcaption><span lang="ko">전체 지도 뷰 — code-atlas 저장소 자신을 그린 실제 출력. 파일이 기능별 색으로 묶이고, 호출·임포트·HTTP·Socket 간선이 종류별로 구분됩니다.</span><span lang="en">Full-map view &mdash; actual output of code-atlas run on itself. Files grouped and colored by feature; call, import, HTTP and Socket edges drawn distinctly.</span></figcaption>
+  </figure>
+
+  <h3 lang="ko">호출 그래프 추출</h3>
+  <h3 lang="en">Call-graph extraction</h3>
+  <ul lang="ko">
+    <li>ts-morph 타입 체커로 함수·컴포넌트·클래스와 호출·렌더·임포트 간선 추출 — 경로 별칭, 배럴 re-export, NestJS DI 추적</li>
+    <li>프론트의 axios·fetch URL을 정적 해석(템플릿 문자열·상수·enum·getter·axios.create baseURL·삼항 양쪽)해 NestJS 라우트에 매칭 — 저장소가 나뉜 프론트·백엔드를 한 지도에 연결</li>
+    <li>Socket.io emit ↔ 리스너 매칭, 미매칭 인터페이스 리포트 → 죽은 API·오타 난 이벤트명 검출</li>
+  </ul>
+  <ul lang="en">
+    <li>ts-morph type checker extracts functions, components and classes with call / render / import edges — follows path aliases, barrel re-exports, NestJS DI</li>
+    <li>Frontend axios / fetch URLs resolved statically (template strings, constants, enums, getters, axios.create baseURL, both ternary branches) and matched to NestJS routes — connects separate frontend and backend repos on one map</li>
+    <li>Socket.io emit ↔ listener matching, unmatched-interface report → catches dead APIs and mistyped event names</li>
+  </ul>
+
+  <figure>
+    <img class="shot" src="assets/code-atlas-focus.png" width="1600" height="1000" loading="lazy" alt="Code Atlas focus view: callers on the left, the selected function in the middle, callees on the right, with a detail panel">
+    <figcaption><span lang="ko">포커스 뷰 — 함수 하나를 고르면 호출하는 쪽(왼쪽)과 호출되는 쪽(오른쪽)이 1~2홉까지 펼쳐지고, 오른쪽 패널에 호출 횟수가 집계됩니다.</span><span lang="en">Focus view &mdash; pick one function and its callers (left) and callees (right) unfold one or two hops out, with call counts tallied in the panel.</span></figcaption>
+  </figure>
+
+  <h3 lang="ko">분석</h3>
+  <h3 lang="en">Analysis</h3>
+  <ul lang="ko">
+    <li>함수 본문을 구조 핑거프린트로 비교(지역명·리터럴 제거, 사용 심볼 유지, JSX 동일 처리) → 이름·포매팅만 다른 중복 함수를 저장소 너머까지 검출 — AI가 기존 함수를 모르고 다시 만드는 문제 대응</li>
+    <li>호출 순환·임포트 순환 탐지 — 타입 전용 임포트는 런타임에 사라지므로 제외</li>
+    <li>전부 로컬 정적 분석, 코드 미업로드 — LLM 분류는 opt-in, 기본 전송은 파일 경로와 심볼 이름뿐</li>
+  </ul>
+  <ul lang="en">
+    <li>Function bodies compared by structural fingerprint (local names and literals erased, used symbols kept, JSX handled the same) → catches duplicates that differ only in naming or formatting, across repos — targets AI rebuilding functions that already exist</li>
+    <li>Call-cycle and import-cycle detection — type-only imports excluded, since they disappear at runtime</li>
+    <li>All analysis local, no code uploaded — LLM classification is opt-in and sends only file paths and symbol names by default</li>
+  </ul>
+
+  <h3 lang="ko">배포·에이전트 연동</h3>
+  <h3 lang="en">Distribution and agent integration</h3>
+  <ul lang="ko">
+    <li>npm 퍼블리시 없이 <span class="dim">npx github:frankzoey-lab/code-atlas</span>로 직접 실행 — 설치 시 빌드, 커밋이 곧 릴리스</li>
+    <li>Claude Code 플러그인 동봉 — 스킬이 저장소를 불러오고 문서를 읽어 기능 분류 규칙을 다듬은 뒤 지도 빌드</li>
+    <li>init의 규칙 초안에 <span class="dim">"draft": true</span> 표시, 제거 전 빌드 거부 — 다듬지 않은 초안으로 그린 지도 방지</li>
+  </ul>
+  <ul lang="en">
+    <li>Runs straight from GitHub via <span class="dim">npx github:frankzoey-lab/code-atlas</span>, no npm publish — builds at install time, a commit is a release</li>
+    <li>Ships with a Claude Code plugin — the skill imports repos, reads docs to refine feature rules, then builds the map</li>
+    <li>Rules drafted by init carry <span class="dim">"draft": true</span> and the build refuses until it is removed — prevents maps drawn from unrefined drafts</li>
+  </ul>
+  <p class="dim" style="margin-top:22px">TypeScript · ts-morph · Node.js CLI · Vitest · Claude Code Plugin</p>
 </section>
 
 <section class="work" id="ops" role="tabpanel" aria-labelledby="tab-ops">
   <h2 lang="ko">사내 업무 시스템 <span class="dim">— 아이쉴드, 초기 구축부터 개발 총괄</span></h2>
   <h2 lang="en">Internal operations system <span class="dim">&mdash; iShield, led development from the first build</span></h2>
 
-  <p lang="ko">온라인에 퍼진 게시물을 찾아 지워주는 회사였습니다. 작업자들은 업무 내역을 개별 파일과 수기로 관리하고 있었고, 회사에 시스템이라고 부를 만한 것이 없었습니다. 그 상태에서 개발을 맡아 처음부터 만들었습니다.</p>
-  <p lang="en">The company found and removed posts spread across the internet. Workers tracked their jobs in separate files and by hand, and there was nothing you could call a system. I took over development at that point and built it from scratch.</p>
+  <p lang="ko">온라인에 퍼진 게시물을 찾아 지워주는 회사에서, 개별 파일과 수기로 관리되던 업무를 웹 시스템으로 처음부터 구축했습니다.</p>
+  <p lang="en">At a company that finds and removes posts spread across the internet, work was tracked in separate files and by hand &mdash; I built their web system from scratch.</p>
 
   <h3 lang="ko">자동 신고로 업무 흐름 전환</h3>
   <h3 lang="en">Workflow change via automatic reporting</h3>
-  <p lang="ko">먼저 흩어진 업무를 웹 시스템 한 곳으로 모아, 작업자가 한 화면에서 모든 일을 처리하게 했습니다. 하지만 처리량을 크게 바꾼 건 화면을 정리한 것이 아니라 <strong>자동 신고 기능</strong>이었습니다. 이걸 붙이자 업무 흐름 자체가 바뀌었고, 1인당 하루 처리 건수가 <strong>20건에서 100건 이상</strong>으로 늘었습니다.</p>
-  <p lang="en">The first step was pulling the scattered work into one web system, so workers could do everything from a single screen. But what really moved throughput was not the tidier screen &mdash; it was an <strong>automatic reporting feature</strong>. Once that was in, the workflow itself changed, and each worker went from <strong>20 to over 100 cases a day</strong>.</p>
+  <ul lang="ko">
+    <li>흩어진 업무를 웹 시스템 하나로 통합 — 작업자가 한 화면에서 전 업무 처리</li>
+    <li>자동 신고 기능 도입으로 업무 흐름 자체가 전환 → 1인당 하루 처리 건수 20건 → 100건 이상</li>
+  </ul>
+  <ul lang="en">
+    <li>Scattered work pulled into one web system — every task handled from a single screen</li>
+    <li>Automatic reporting changed the workflow itself → from 20 to over 100 cases per worker per day</li>
+  </ul>
 
   <h3 lang="ko">동적 로딩·차단 사이트 수집</h3>
   <h3 lang="en">Collecting dynamic and blocked sites</h3>
-  <p lang="ko">자동 수집이 안 되던 사이트들은 내용이 동적으로 로딩되거나 차단이 걸려 있었습니다. 실제 브라우저로 페이지를 띄워 읽고 차단을 피해 가는 수집기를 만들어, 하루 두 번 자동으로 검색하고 정제해 쌓도록 했습니다.</p>
-  <p lang="en">The sites that could not be collected automatically either loaded their content dynamically or blocked scrapers. I built a collector that renders pages in a real browser and works around the blocking, searching twice a day and cleaning and storing the results automatically.</p>
+  <ul lang="ko">
+    <li>실제 브라우저로 페이지를 렌더링해 읽고 차단을 우회하는 수집기 제작 — 동적 로딩·스크래퍼 차단 사이트 대응</li>
+    <li>하루 2회 자동 검색·정제·적재</li>
+  </ul>
+  <ul lang="en">
+    <li>Collector that renders pages in a real browser and works around blocking — for dynamically loaded and scraper-blocking sites</li>
+    <li>Searches, cleans and stores results automatically twice a day</li>
+  </ul>
 
   <h3 lang="ko">기존 데이터 정리 후 이전</h3>
   <h3 lang="en">Data migration with cleanup</h3>
-  <p lang="ko">기존 데이터 10만 건은 새 스키마에 맞춰 옮겼습니다. 새로 만드는 김에 쓰지 않던 데이터는 걸러내고, 필요한 것만 가져왔습니다. 고객과 작업자가 바로 이야기할 수 있도록 상담 채팅도 같은 시스템 안에 넣었습니다.</p>
-  <p lang="en">The existing 100,000 records were moved over to the new schema. Since everything was being rebuilt anyway, data nobody used was filtered out and only what was needed came along. Customer&ndash;worker chat went into the same system, so the two could talk directly.</p>
+  <ul lang="ko">
+    <li>기존 10만 건을 새 스키마로 이전 — 쓰지 않던 데이터는 걸러내고 필요한 것만</li>
+    <li>고객-작업자 상담 채팅을 같은 시스템에 통합</li>
+  </ul>
+  <ul lang="en">
+    <li>100,000 existing records migrated to the new schema — unused data filtered out</li>
+    <li>Customer&ndash;worker chat built into the same system</li>
+  </ul>
   <p class="dim" style="margin-top:22px">Next.js · React · TypeScript · Puppeteer · Socket.io · AWS</p>
 </section>
 
